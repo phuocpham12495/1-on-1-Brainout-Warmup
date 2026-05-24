@@ -1,0 +1,127 @@
+{
+  "timestamp": "2026-05-24T22:39:00+07:00",
+  "unit_tests": [
+    {
+      "module": "AppProvider (State Management)",
+      "tests": [
+        "Khởi tạo state mặc định khi chưa có localStorage",
+        "Load state từ localStorage khi có dữ liệu đã lưu",
+        "addXP() cộng đúng số XP và cập nhật rank",
+        "updateStreak() tăng streak khi chơi ngày liên tiếp",
+        "updateStreak() reset streak khi bỏ ngày",
+        "saveGameResult() thêm kết quả vào mảng gameResults",
+        "saveBrainScore() lưu brain score và thêm vào sessions",
+        "getRank() trả về rank đúng dựa trên XP",
+        "getNextRank() trả về rank tiếp theo hoặc null khi đã max"
+      ]
+    },
+    {
+      "module": "Reaction Grid Game Logic",
+      "tests": [
+        "generateTarget() tạo target cell ngẫu nhiên trong grid",
+        "Click vào target cell → tăng score và hits",
+        "Click vào fake target → tăng misses, không tăng score",
+        "Click vào ô trống → tăng misses",
+        "Score tính theo reaction time (nhanh hơn = nhiều điểm hơn)",
+        "Tốc độ tăng dần sau mỗi round",
+        "Game kết thúc sau đủ số rounds"
+      ]
+    },
+    {
+      "module": "Context Switching Game Logic",
+      "tests": [
+        "Số hiển thị → đáp án đúng là tổng",
+        "Chữ hiển thị → đáp án đúng là chữ ngược + thường",
+        "Symbol hiển thị → hành động đúng là IGNORE",
+        "Accuracy tính đúng: correct / total * 100"
+      ]
+    },
+    {
+      "module": "Working Memory Game Logic",
+      "tests": [
+        "Sequence bắt đầu với 3 cells",
+        "Nhấn đúng thứ tự → tăng sequence length",
+        "Nhấn sai → giữ nguyên hoặc giảm sequence length",
+        "Max sequence length được ghi nhận chính xác"
+      ]
+    },
+    {
+      "module": "XP & Gamification",
+      "tests": [
+        "XP tính đúng: base 20 + bonus theo accuracy",
+        "Rank upgrade khi đạt đủ XP threshold",
+        "Achievements unlock đúng điều kiện",
+        "Streak tính đúng theo ngày"
+      ]
+    }
+  ],
+  "integration_scenarios": [
+    {
+      "scenario": "Chơi game → Lưu kết quả → Cập nhật Dashboard",
+      "steps": [
+        "User chọn Cognitive Mode",
+        "Chơi Reaction Grid game",
+        "Game kết thúc → kết quả lưu vào localStorage",
+        "Quay về Dashboard → XP, Score, Recent Activity cập nhật"
+      ]
+    },
+    {
+      "scenario": "Streak tracking qua nhiều ngày",
+      "steps": [
+        "Ngày 1: Hoàn thành warm-up → streak = 1",
+        "Ngày 2: Hoàn thành warm-up → streak = 2",
+        "Ngày 4 (bỏ ngày 3): Hoàn thành → streak reset = 1"
+      ]
+    },
+    {
+      "scenario": "Progress page hiển thị đúng dữ liệu",
+      "steps": [
+        "Chơi nhiều game khác nhau",
+        "Mở Progress page",
+        "Chart.js render đúng điểm số theo thời gian",
+        "Per-game stats hiển thị đúng trung bình"
+      ]
+    }
+  ],
+  "e2e_flows": [
+    {
+      "user_story": "US001 — Mở ứng dụng và bắt đầu warm-up",
+      "steps": [
+        "Mở trang chủ → hiển thị Dashboard",
+        "Click 'Cognitive Mode' → chuyển trang mode",
+        "Click game → bắt đầu chơi",
+        "Hoàn thành → hiển thị kết quả với XP"
+      ]
+    },
+    {
+      "user_story": "US002 — Xem Brain Readiness Score",
+      "steps": [
+        "Hoàn thành ít nhất 1 game",
+        "Quay về Dashboard",
+        "Kiểm tra Brain Readiness Score hiển thị Focus, Reaction, Memory, Stability"
+      ]
+    },
+    {
+      "user_story": "US022 — XP, Rank, Streak",
+      "steps": [
+        "Hoàn thành warm-up → kiểm tra XP tăng",
+        "Mở Profile → kiểm tra Rank hiện tại",
+        "Kiểm tra Streak badge ở sidebar",
+        "Kiểm tra Achievements đã unlock"
+      ]
+    }
+  ],
+  "ci_cd_config": {
+    "pipeline": "GitHub Actions",
+    "steps": [
+      "Checkout code",
+      "Setup Node.js 20",
+      "npm ci",
+      "npm run lint",
+      "npm run build",
+      "Chạy unit tests (khi có)",
+      "Deploy to Vercel (production)"
+    ],
+    "triggers": ["push to main", "pull_request to main"]
+  }
+}

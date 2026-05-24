@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-05-24T22:39:00+07:00",
+  "entry_point_analysis": "Entry point chính là src/app/layout.js (Root Layout) — render HTML shell với metadata SEO tiếng Việt. Trang chính src/app/page.js load AppShell component bao gồm Sidebar navigation và MainContent area. AppShell bọc toàn bộ children trong AppProvider (React Context) để chia sẻ state XP, Rank, Streak, GameResults. Mỗi page (Dashboard, Mode, Game, Progress, Profile) đều được bọc trong AppShell để đảm bảo layout nhất quán.",
+  "state_flow": "State Management sử dụng React Context API (AppProvider). Flow: AppProvider khởi tạo state từ localStorage → cung cấp qua useApp() hook → mỗi game component tự quản lý game state nội bộ bằng useState → khi game kết thúc, kết quả được lưu trực tiếp vào localStorage (pattern: đọc → merge → ghi) → Dashboard và Progress page đọc từ context để hiển thị. Luồng dữ liệu một chiều: User Action → setState → Re-render → Side Effect (localStorage). Không sử dụng external state library (Redux/Zustand) vì quy mô phù hợp với Context API.",
+  "cache_strategy": "Hiện tại sử dụng localStorage làm cache layer duy nhất. Data được serialize/deserialize qua JSON.stringify/parse. Chart.js được lazy-loaded qua dynamic import() trong useEffect để giảm initial bundle size. Không có server-side caching vì app chưa có backend API routes. Chiến lược đề xuất cho tương lai: SWR hoặc React Query cho API data fetching với stale-while-revalidate pattern.",
+  "design_patterns_notes": [
+    "Compound Component Pattern: AppShell kết hợp Sidebar + MainContent + AppProvider thành một layout component thống nhất",
+    "Provider Pattern: AppProvider sử dụng React Context để inject state và actions vào toàn bộ component tree",
+    "Custom Hook Pattern: useApp() hook encapsulate logic truy cập context, throw error nếu dùng ngoài Provider",
+    "State Machine Pattern: Mỗi game component quản lý 3 states (idle → playing → finished) tương tự finite state machine",
+    "Observer Pattern: localStorage persistence thông qua useEffect watching state changes",
+    "Strategy Pattern: Mỗi game type có scoring algorithm riêng (time-based, accuracy-based, completion-based)",
+    "Template Method Pattern: Tất cả games chia sẻ cấu trúc chung (header + game-area + finish-screen) nhưng customize game logic",
+    "Render Props / Conditional Rendering: Phase-based rendering trong game components (idle/playing/finished)"
+  ]
+}

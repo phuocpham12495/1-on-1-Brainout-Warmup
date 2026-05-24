@@ -1,0 +1,109 @@
+{
+  "timestamp": "2026-05-24T22:39:00+07:00",
+  "feature_priority": {
+    "P0": [
+      "Dashboard hiển thị thông tin warm-up và Brain Readiness Score",
+      "Mode Selection (Cognitive / Physical Worker)",
+      "13 mini-games đầy đủ với scoring và XP",
+      "Gamification system (XP, Rank, Streak)",
+      "Progress tracking với biểu đồ Chart.js",
+      "Profile page với thành tích và lộ trình rank",
+      "Responsive design cho mobile/tablet/desktop",
+      "LocalStorage data persistence"
+    ],
+    "P1": [
+      "API Routes backend với SQLite database",
+      "JWT Authentication (register/login)",
+      "AI State Analyzer — phân tích trạng thái người dùng",
+      "AI Routine Generator — gợi ý chuỗi warm-up",
+      "AI Difficulty Adapter — điều chỉnh độ khó tự động",
+      "Web Audio API cho Audio Awareness game"
+    ],
+    "P2": [
+      "AI Voice Coach với Text-to-Speech",
+      "Sleep correlation tracking",
+      "PWA support (offline, install prompt)",
+      "Leaderboard và social features",
+      "Multi-language support (i18n)"
+    ],
+    "P3": [
+      "Wearable integration (smartwatch, fitness tracker)",
+      "Native mobile apps (React Native)",
+      "Advanced ML models cho predictive analysis",
+      "Community features và challenges"
+    ]
+  },
+  "sprint_breakdown": [
+    {
+      "sprint": "Sprint 1 — Foundation (Tuần 1-2)",
+      "status": "HOÀN THÀNH ✅",
+      "tasks": [
+        "Khởi tạo Next.js project với App Router",
+        "Thiết kế CSS Design System (Dark Glassmorphism)",
+        "Xây dựng layout components (AppShell, Sidebar)",
+        "Triển khai React Context state management",
+        "Tạo Dashboard page và Mode Selection pages",
+        "Xây dựng 13 mini-games đầy đủ",
+        "Tạo Progress và Profile pages",
+        "Build thành công production bundle"
+      ]
+    },
+    {
+      "sprint": "Sprint 2 — Backend & Auth (Tuần 3-4)",
+      "status": "CHƯA BẮT ĐẦU",
+      "tasks": [
+        "Setup SQLite database schema",
+        "API Routes cho auth (register/login)",
+        "API Routes cho warmup sessions",
+        "API Routes cho progress metrics",
+        "JWT middleware authentication",
+        "Migrate từ localStorage sang API"
+      ]
+    },
+    {
+      "sprint": "Sprint 3 — AI & Polish (Tuần 5-6)",
+      "status": "CHƯA BẮT ĐẦU",
+      "tasks": [
+        "AI State Analyzer module",
+        "AI Routine Generator module",
+        "Dynamic Difficulty Adjustment",
+        "Unit tests cho game logic",
+        "E2E tests cho user flows",
+        "Performance optimization"
+      ]
+    }
+  ],
+  "dependency_graph": {
+    "AppProvider": ["Sidebar", "Dashboard", "ModePage", "ProgressPage", "ProfilePage"],
+    "AppShell": ["AppProvider", "Sidebar"],
+    "Dashboard": ["AppShell", "AppProvider"],
+    "ModePage": ["AppShell", "GameCards"],
+    "GamePages": ["localStorage", "CSS Design System"],
+    "ProgressPage": ["AppShell", "Chart.js", "AppProvider"],
+    "ProfilePage": ["AppShell", "AppProvider"],
+    "APIRoutes_Future": ["SQLite", "JWT", "bcryptjs"],
+    "AIModule_Future": ["APIRoutes", "GameResults Data"]
+  },
+  "risk_assessment": [
+    {
+      "risk": "LocalStorage data loss khi user clear browser data",
+      "impact": "CAO",
+      "mitigation": "Chuyển sang SQLite backend + optional cloud sync"
+    },
+    {
+      "risk": "better-sqlite3 cần native compilation (Visual Studio C++ Build Tools)",
+      "impact": "TRUNG BÌNH",
+      "mitigation": "Đã chuyển sang localStorage cho MVP. Sử dụng sql.js (WASM) hoặc setup build tools"
+    },
+    {
+      "risk": "Game logic chạy hoàn toàn client-side có thể bị manipulate",
+      "impact": "THẤP (single-user app)",
+      "mitigation": "Chuyển scoring logic sang server-side khi có backend"
+    },
+    {
+      "risk": "Audio Awareness game không có actual audio",
+      "impact": "TRUNG BÌNH",
+      "mitigation": "Integrate Web Audio API trong sprint sau"
+    }
+  ]
+}

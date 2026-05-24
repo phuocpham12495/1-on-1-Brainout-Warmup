@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-05-24T22:39:00+07:00",
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Brain Warmup API",
+    "version": "1.0.0",
+    "description": "API cho ứng dụng Brain Warm-up — quản lý người dùng, phiên warm-up, tiến độ và gamification"
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "description": "Đăng ký người dùng mới",
+      "request_body": { "username": "string (bắt buộc)", "email": "string (bắt buộc)", "password": "string (bắt buộc, min 6 ký tự)" },
+      "response_200": { "success": true, "user": { "id": "number", "username": "string" }, "token": "JWT string" },
+      "response_400": { "error": "Username đã tồn tại" }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "description": "Đăng nhập và nhận JWT token",
+      "request_body": { "username": "string", "password": "string" },
+      "response_200": { "success": true, "token": "JWT string", "user": { "id": "number", "username": "string", "rank": "string" } },
+      "response_401": { "error": "Sai tên đăng nhập hoặc mật khẩu" }
+    },
+    {
+      "method": "GET",
+      "path": "/api/user/profile",
+      "description": "Lấy thông tin hồ sơ người dùng",
+      "headers": { "Authorization": "Bearer <JWT>" },
+      "response_200": { "id": "number", "username": "string", "email": "string", "xp": "number", "rank": "string", "streak": "number" }
+    },
+    {
+      "method": "GET",
+      "path": "/api/modes",
+      "description": "Lấy danh sách chế độ và mini-games tương ứng",
+      "response_200": { "modes": [{ "id": "string", "name": "string", "games": [{ "id": "string", "name": "string", "description": "string" }] }] }
+    },
+    {
+      "method": "POST",
+      "path": "/api/warmups/start",
+      "description": "Bắt đầu phiên warm-up mới",
+      "headers": { "Authorization": "Bearer <JWT>" },
+      "request_body": { "mode": "cognitive | physical" },
+      "response_200": { "session_id": "number", "routine": [{ "game_id": "string", "parameters": "object" }] }
+    },
+    {
+      "method": "POST",
+      "path": "/api/warmups/complete",
+      "description": "Gửi kết quả phiên warm-up đã hoàn thành",
+      "headers": { "Authorization": "Bearer <JWT>" },
+      "request_body": { "session_id": "number", "game_results": [{ "game_type": "string", "score": "number", "accuracy": "number", "duration_ms": "number" }] },
+      "response_200": { "brain_readiness_score": { "focus": "number", "reaction": "number", "memory": "number", "stability": "number" }, "xp_earned": "number", "new_rank": "string | null" }
+    },
+    {
+      "method": "GET",
+      "path": "/api/warmups/adaptive-routine",
+      "description": "Lấy chuỗi warm-up được AI gợi ý dựa trên trạng thái người dùng",
+      "headers": { "Authorization": "Bearer <JWT>" },
+      "query_params": { "mode": "cognitive | physical" },
+      "response_200": { "user_state": "string", "routine": [{ "game_id": "string", "difficulty": "string", "parameters": "object" }] }
+    },
+    {
+      "method": "GET",
+      "path": "/api/progress/scores",
+      "description": "Lấy lịch sử Brain Readiness Scores",
+      "headers": { "Authorization": "Bearer <JWT>" },
+      "query_params": { "days": "number (mặc định 30)" },
+      "response_200": { "scores": [{ "date": "string", "focus": "number", "reaction": "number", "memory": "number", "stability": "number" }] }
+    },
+    {
+      "method": "GET",
+      "path": "/api/progress/metrics",
+      "description": "Lấy metrics chi tiết (reaction time, focus consistency, v.v.)",
+      "headers": { "Authorization": "Bearer <JWT>" },
+      "response_200": { "metrics": [{ "type": "string", "values": [{ "date": "string", "value": "number" }] }] }
+    },
+    {
+      "method": "GET",
+      "path": "/api/gamification/status",
+      "description": "Lấy trạng thái XP, Rank, Streak của người dùng",
+      "headers": { "Authorization": "Bearer <JWT>" },
+      "response_200": { "xp": "number", "rank": "string", "streak": "number", "achievements": ["string"] }
+    }
+  ],
+  "schemas": {
+    "User": { "id": "INTEGER PRIMARY KEY", "username": "TEXT UNIQUE NOT NULL", "password_hash": "TEXT NOT NULL", "email": "TEXT UNIQUE", "created_at": "DATETIME" },
+    "WarmupSession": { "id": "INTEGER PRIMARY KEY", "user_id": "INTEGER FK", "mode": "TEXT", "start_time": "DATETIME", "end_time": "DATETIME", "brain_readiness_score_json": "TEXT" },
+    "GameResult": { "id": "INTEGER PRIMARY KEY", "session_id": "INTEGER FK", "game_type": "TEXT", "score": "INTEGER", "accuracy_percentage": "REAL", "duration_ms": "INTEGER" },
+    "Gamification": { "user_id": "INTEGER PK FK", "xp": "INTEGER", "rank": "TEXT", "streak_count": "INTEGER", "achievements_json": "TEXT" }
+  },
+  "auth_requirements": "JWT Bearer Token trong header Authorization. Token hết hạn sau 24 giờ. Dùng bcryptjs hash password với salt rounds = 10."
+}

@@ -1,0 +1,74 @@
+{
+  "timestamp": "2026-05-24T22:39:00+07:00",
+  "adr_title": "ADR-001: Kiến trúc Brain Warmup Application",
+  "design_pattern": "Component-Based Architecture với Provider Pattern (React Context). Mỗi game là một self-contained client component. State management tập trung qua AppProvider. Layout thống nhất qua AppShell composite component. File-based routing qua Next.js App Router.",
+  "architecture_overview": {
+    "frontend": "Next.js 16.2.6 App Router — React 19 với Server và Client Components",
+    "styling": "Vanilla CSS với Design Tokens (CSS Variables) — Dark Glassmorphism theme",
+    "state": "React Context API (AppProvider) + localStorage persistence",
+    "charts": "Chart.js 4.x (lazy-loaded)",
+    "routing": "Next.js App Router (file-based: /app/[route]/page.js)",
+    "build": "Turbopack (Next.js default bundler)"
+  },
+  "dependencies": {
+    "next": "16.2.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "bcryptjs": "2.4.3",
+    "jsonwebtoken": "9.0.0",
+    "chart.js": "4.4.0",
+    "eslint": "9.x",
+    "eslint-config-next": "16.2.6"
+  },
+  "trade_offs": {
+    "considered": [
+      {
+        "option": "Next.js App Router + Separate Express.js Backend",
+        "pros": "Tách biệt rõ ràng frontend/backend, scalable",
+        "cons": "Phức tạp hơn, cần 2 servers, CORS setup"
+      },
+      {
+        "option": "Next.js App Router + API Routes (monolith)",
+        "pros": "Đơn giản, 1 deployment, built-in API support",
+        "cons": "Khó scale backend riêng biệt"
+      },
+      {
+        "option": "Vite + React (SPA) + Express Backend",
+        "pros": "Lightweight, fast HMR",
+        "cons": "Không có SSR/SSG, cần thêm routing library"
+      },
+      {
+        "option": "Tailwind CSS",
+        "pros": "Utility-first, nhanh prototype",
+        "cons": "HTML verbose, phụ thuộc build tool, khó customize animations phức tạp"
+      },
+      {
+        "option": "Vanilla CSS với Design Tokens",
+        "pros": "Toàn quyền kiểm soát, native performance, không dependency",
+        "cons": "Cần viết nhiều CSS hơn, không có utility classes sẵn"
+      },
+      {
+        "option": "better-sqlite3 (native addon)",
+        "pros": "Nhanh, synchronous API, production-ready",
+        "cons": "Cần native build tools (Visual Studio C++ trên Windows)"
+      },
+      {
+        "option": "localStorage (client-side persistence)",
+        "pros": "Zero dependency, instant setup, works offline",
+        "cons": "Giới hạn ~5MB, mất dữ liệu khi clear browser, single-device only"
+      },
+      {
+        "option": "Redux / Zustand cho state management",
+        "pros": "Powerful devtools, time-travel debugging, middleware",
+        "cons": "Thêm dependency, boilerplate code, overkill cho app này"
+      },
+      {
+        "option": "React Context API",
+        "pros": "Built-in React, đủ cho single-user app, dễ hiểu",
+        "cons": "Re-render toàn bộ tree khi state thay đổi (mitigated bằng component structure)"
+      }
+    ],
+    "chosen": "Next.js App Router (monolith) + Vanilla CSS + React Context + localStorage",
+    "reason": "Tối ưu cho MVP single-user app: đơn giản, nhanh triển khai, không cần native build tools. Vanilla CSS cho phép tạo premium glassmorphism design với full control. React Context đủ mạnh cho state management ở quy mô này. localStorage giải quyết persistence mà không cần database setup phức tạp. Kiến trúc dễ dàng nâng cấp lên SQLite backend + JWT auth trong sprint tiếp theo."
+  }
+}
